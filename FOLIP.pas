@@ -2963,6 +2963,10 @@ begin
             Exit;
         end;
     end;
+    if not ResourceExists(replacementMat) then begin
+        AddMessage(#9 + 'Error: ' + replacementMat + ' does not exist.');
+        Exit;
+    end;
 
     ombgsm := TwbBGSMFile.Create;
     replacementMatbgsm := TwbBGSMFile.Create;
