@@ -2688,13 +2688,29 @@ procedure CopyObjectBounds(const copyFrom: IwbMainRecord; var copyTo: IwbMainRec
 {
     Copies the object bounds of the first reference to the second reference.
 }
+var
+    x1: IwbElement;
 begin
-    SetElementNativeValues(copyTo, 'OBND\X1', GetElementNativeValues(copyFrom, 'OBND\X1'));
-    SetElementNativeValues(copyTo, 'OBND\X2', GetElementNativeValues(copyFrom, 'OBND\X2'));
-    SetElementNativeValues(copyTo, 'OBND\Y1', GetElementNativeValues(copyFrom, 'OBND\Y1'));
-    SetElementNativeValues(copyTo, 'OBND\Y2', GetElementNativeValues(copyFrom, 'OBND\Y2'));
-    SetElementNativeValues(copyTo, 'OBND\Z1', GetElementNativeValues(copyFrom, 'OBND\Z1'));
-    SetElementNativeValues(copyTo, 'OBND\Z2', GetElementNativeValues(copyFrom, 'OBND\Z2'));
+    x1 := ElementByPath(copyFrom, 'OBND\X1');
+    if Assigned(x1) then begin
+        SetElementNativeValues(copyTo, 'OBND\X1', GetElementNativeValues(copyFrom, 'OBND\X1'));
+        SetElementNativeValues(copyTo, 'OBND\X2', GetElementNativeValues(copyFrom, 'OBND\X2'));
+        SetElementNativeValues(copyTo, 'OBND\Y1', GetElementNativeValues(copyFrom, 'OBND\Y1'));
+        SetElementNativeValues(copyTo, 'OBND\Y2', GetElementNativeValues(copyFrom, 'OBND\Y2'));
+        SetElementNativeValues(copyTo, 'OBND\Z1', GetElementNativeValues(copyFrom, 'OBND\Z1'));
+        SetElementNativeValues(copyTo, 'OBND\Z2', GetElementNativeValues(copyFrom, 'OBND\Z2'));
+        Exit;
+    end;
+    x1 := ElementByPath(copyFrom, 'OBND\Min\X');
+    if Assigned(x1) then begin
+        SetElementNativeValues(copyTo, 'OBND\Min\X', GetElementNativeValues(copyFrom, 'OBND\Min\X'));
+        SetElementNativeValues(copyTo, 'OBND\Max\X', GetElementNativeValues(copyFrom, 'OBND\Max\X'));
+        SetElementNativeValues(copyTo, 'OBND\Min\Y', GetElementNativeValues(copyFrom, 'OBND\Min\Y'));
+        SetElementNativeValues(copyTo, 'OBND\Max\Y', GetElementNativeValues(copyFrom, 'OBND\Max\Y'));
+        SetElementNativeValues(copyTo, 'OBND\Min\Z', GetElementNativeValues(copyFrom, 'OBND\Min\Z'));
+        SetElementNativeValues(copyTo, 'OBND\Max\Z', GetElementNativeValues(copyFrom, 'OBND\Max\Z'));
+        Exit;
+    end;
 end;
 
 function AddFakeStatic(s: IwbMainRecord): string;
@@ -3547,12 +3563,16 @@ procedure AddMaterialSwap(var e: IwbMainRecord; const om, rm: String);
     Given a material swap record e, add a new swap with om as the original material and rm as the replacement material.
 }
 var
-    substitutions, ms: IwbElement;
+    substitutions, ms, bnam, snam: IwbElement;
 begin
     substitutions := ElementByPath(e, 'Material Substitutions');
     ms := ElementAssign(substitutions, HighInteger, nil, False);
-    SetElementEditValues(ms, 'BNAM - Original Material', om);
-    SetElementEditValues(ms, 'SNAM - Replacement Material', rm);
+    bnam := ElementBySignature(ms, 'BNAM');
+    snam := ElementBySignature(ms, 'SNAM');
+    if not Assigned(bnam) then bnam := Add(ms, 'BNAM', True);
+    if not Assigned(snam) then snam := Add(ms, 'SNAM', True);
+    SetNativeValue(bnam, om);
+    SetNativeValue(snam, rm);
 end;
 
 procedure CompareMaterialSwaps(slMismatchedMaterials: TStringList; om, rm: String);
