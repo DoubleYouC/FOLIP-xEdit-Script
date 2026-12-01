@@ -3209,7 +3209,6 @@ var
     i: integer;
 begin
     Result := False;
-    slAddedTexGenTextures.Add(replacementDiffuseNormalized);
     slNew_lines := TStringList.Create;
     try
         if ProcessTexgenFile(slFOLIPTexgen_noalpha, omDiffuseNormalized, replacementDiffuseNormalized, slNew_lines) then begin
@@ -3228,6 +3227,7 @@ begin
             end;
             Result := True;
         end;
+        if Result then slAddedTexGenTextures.Add(replacementDiffuseNormalized);
     finally
         slNew_lines.Free;
     end;
