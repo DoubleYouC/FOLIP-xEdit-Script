@@ -3897,8 +3897,8 @@ begin
         recordId := RecordFormIdFileId(s);
         if slHasLOD.IndexOf(recordId) = -1 then slHasLOD.Add(recordId);
         //check for base material swap on the SCOL record
-        if ElementExists(r, 'Model\MODS - Material Swap') then begin
-            ms := LinksTo(ElementByPath(r, 'Model\MODS'));
+        if ElementExists(s, 'Model\MODS - Material Swap') then begin
+            ms := LinksTo(ElementByPath(s, 'Model\MODS'));
             msRecordId := RecordFormIdFileId(ms);
             slMswp.Add(msRecordId);
         end;
