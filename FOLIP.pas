@@ -4425,6 +4425,7 @@ begin
         bGrayscaleToPalette := (bgsmModded.EditValues['GrayscaleToPaletteColor'] = 'yes') and (paletteTexture <> '');
         if bGrayscaleToPalette then AddMessage(#9 + 'Note: ' + f + ' is a grayscale to palette full material.');
         if (bGrayscaleToPalette and (not bLodUsesGrayscaleToPalette) and (not bRuleExists)) then begin
+            paletteScale := FloatToStr(StrToFloatDef(bgsmModded.EditValues['GrayscaleToPaletteScale'], 0));
             joRasterizeMaterials.O[lodMaterial].S['Full Material'] := f;
             joRasterizeMaterials.O[lodMaterial].S['GrayscaleToPaletteColor'] := true;
             joRasterizeMaterials.O[lodMaterial].S['GrayscaleToPaletteScale'] := paletteScale;
