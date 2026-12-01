@@ -3077,7 +3077,7 @@ begin
 
         //Check if the replacementDiffuse already has a lod texture being created by TexGen.
         if not bForceTexGenRedo then bLodTextureExists := DoesTexGenAlreadyHaveTexture(replacementLodDiffuse) else bLodTextureExists := False;
-        bLodTextureExists := slAddedTexGenTextures.IndexOf(replacementDiffuseNormalized) <> -1;
+        if not bLodTextureExists then bLodTextureExists := slAddedTexGenTextures.IndexOf(replacementDiffuseNormalized) <> -1;
 
         //Attempt to add texgen rules to create the new lod replacement textures.
         if not bLodTextureExists then begin
