@@ -1840,6 +1840,7 @@ begin
         bHasSuitableReplacer := False;
         bHasPersistentReplacer := False;
         bHasOppositeEnableRefs := False;
+        bHasEnableRefs := False;
 
         parentFormid := IntToHex(GetLoadOrderFormID(p), 8);
         if parentFormid = '00000014' then continue; //skip player
