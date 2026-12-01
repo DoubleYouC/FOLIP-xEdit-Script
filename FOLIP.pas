@@ -2649,7 +2649,7 @@ begin
         if tlEnableParents.IndexOf(parentRef) = -1 then tlEnableParents.Add(parentRef);
     end else begin
         parentFormid := IntToHex(GetLoadOrderFormID(r), 8);
-        RefMastersDeterminePlugin(r, iCurrentPlugin);
+        iCurrentPlugin := RefMastersDeterminePlugin(r, iCurrentPlugin);
         if ContainsText(Name(r), 'repairable') then begin
             parentRef := r;
             if tlEnableParents.IndexOf(parentRef) = -1 then tlEnableParents.Add(parentRef);
