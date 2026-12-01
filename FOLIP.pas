@@ -2613,6 +2613,7 @@ var
     parentFormid, cellX, cellY, wrldEdid, recordId: string;
 begin
     bMswp := False;
+    bHasOppositeParent := False;
     iCurrentPlugin := FileByName(joElements.O['STAT'].O['New'].O[fakeStatic].S['File']);
     iCurrentPlugin := RefMastersDeterminePlugin(r, iCurrentPlugin);
     rCell := LinksTo(ElementByIndex(r, 0));
