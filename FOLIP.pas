@@ -2012,6 +2012,8 @@ begin
 
             for oi := Pred(tlOppositeEnableRefs.Count) downto 0 do begin
                 r := ObjectToElement(tlOppositeEnableRefs[oi]);
+                if (GetElementNativeValues(r, 'Record Header\Record Flags\Is Full LOD') <> 0)
+                then bIsFullLOD := true else bIsFullLOD := false;
 
                 OverOrNew := 'Overrides';
                 if slFakeStatics.IndexOf(RecordFormIdFileId(BaseRecord(r))) <> -1 then OverOrNew := 'New';
