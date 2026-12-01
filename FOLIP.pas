@@ -2058,7 +2058,7 @@ begin
                 if ((not SameText(pluginFileNameOriginal, pluginFileNameHere)) and SameText(OverOrNew, 'New')) then begin
                     joElements.O['references'].O[pluginFileNameHere].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId].Assign(
                         joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId]);
-                    idx := joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].IndexOf(key);
+                    idx := joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].IndexOf(recordId);
                     joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].Delete(idx);
                 end;
                 joElements.O['references'].O[pluginFileNameHere].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId].S['XESP'] := 1;
@@ -2163,7 +2163,7 @@ begin
                     if ((not SameText(pluginFileNameOriginal, pluginFileNameHere)) and SameText(OverOrNew, 'New')) then begin
                         joElements.O['references'].O[pluginFileNameHere].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId].Assign(
                             joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId]);
-                        idx := joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].IndexOf(key);
+                        idx := joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].IndexOf(recordId);
                         joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].Delete(idx);
                     end;
                     joElements.O['references'].O[pluginFileNameHere].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId].S['XESP'] := 1;
