@@ -2205,11 +2205,11 @@ begin
         editorid := joMultiRefLOD.Names[c];
         MultiRefLODReference := joMultiRefLOD.O[editorid].S['MultiRefLOD'];
         MultiRefLODElement := GetRecordFromFormIdFileId(MultiRefLODReference);
-        MultiRefLODFormidStr := IntToHex(GetLoadOrderFormID(MultiRefLODElement), 8);
         if not Assigned(MultiRefLODElement) then begin
             AddMessage('MultiRefLOD: Could not find record for ' + MultiRefLODReference);
             Continue;
         end;
+        MultiRefLODFormidStr := IntToHex(GetLoadOrderFormID(MultiRefLODElement), 8);
 
         AddMessage('MultiRefLOD: Processing ' + ShortName(MultiRefLODElement));
 
