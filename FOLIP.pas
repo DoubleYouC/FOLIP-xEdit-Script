@@ -5392,15 +5392,15 @@ begin
         searchMaterial := StringReplace(material, 'materials\' + slTopPaths[i], 'materials\' + slTopPaths[i] + 'lod\', [rfReplaceAll, rfIgnoreCase]);
         p1 := TrimLeftChars(searchMaterial, 5) + colorRemap + '.bgsm';
         //if Result = '' then Result := p1;
-        if (slMatFiles.IndexOf(p1) <> -1 and slExistingSubstitutions.IndexOf(p1) = -1) then begin
+        if ((slMatFiles.IndexOf(p1) <> -1) and (slExistingSubstitutions.IndexOf(p1) = -1)) then begin
             //sanity check
             //AddMessage(TrimRightChars(p1, 10));
             slPossibleLODPaths.Add(TrimRightChars(p1, 10));
         end;
         p2 := TrimLeftChars(searchMaterial, 5) + 'lod.bgsm';
-        if (slMatFiles.IndexOf(p2) <> -1 and slExistingSubstitutions.IndexOf(p2) = -1) then slPossibleLODPaths.Add(TrimRightChars(p2, 10));
+        if ((slMatFiles.IndexOf(p2) <> -1) and (slExistingSubstitutions.IndexOf(p2) = -1)) then slPossibleLODPaths.Add(TrimRightChars(p2, 10));
         p3 := TrimLeftChars(searchMaterial, 5) + '_lod.bgsm';
-        if (slMatFiles.IndexOf(p3) <> -1 and slExistingSubstitutions.IndexOf(p3) = -1) then slPossibleLODPaths.Add(TrimRightChars(p3, 10));
+        if ((slMatFiles.IndexOf(p3) <> -1) and (slExistingSubstitutions.IndexOf(p3) = -1)) then slPossibleLODPaths.Add(TrimRightChars(p3, 10));
     end;
 
     //Material Swap Map Rules
