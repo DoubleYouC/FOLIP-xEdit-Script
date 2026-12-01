@@ -4143,6 +4143,7 @@ begin
             f := slArchivedFiles[i];
             bRasterized := false;
             try
+                if ContainsText(f, '__folder_managed_by_vortex') or ContainsText(f, '.vortex_backup') then continue;
                 //materials or meshes
                 if IsInLODDir(f, 'materials') then begin
                     slMatFiles.Add(LowerCase(f));
