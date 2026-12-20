@@ -366,7 +366,7 @@ end;
 
 procedure BeforeGeneration;
 var
-    bSkip, bRemovedITPO: Boolean;
+    bSkip: Boolean;
     sFolipPluginFileNameSanitized, cmdline: string;
     fs: TFileStream;
     diamondCityWrld, goodneighborWrld: IwbMainRecord;
@@ -441,8 +441,6 @@ begin
     end;
     SetElementEditValues(goodneighborWrld, 'NAMA', '0.25');
 
-    bRemovedITPO := True;
-    //while bRemovedITPO do bRemovedITPO := RemoveITPOCells;
     RemoveITPOCells;
     RemoveITPOCells;
 
@@ -1596,7 +1594,7 @@ var
     cellRecordId, wrldRecordId, baseFormId, linkedRefRemove, linkedRefAdd, keyword, linkedRef: string;
     bXesp: boolean;
     i, flst: integer;
-    rWrld, rCell, rOriginal, rOverride: IwbMainRecord;
+    rWrld, rCell, rOriginal, rOverride, rFormlist: IwbMainRecord;
     xesp: IwbElement;
     tsLinkedRef: TStrings;
 begin
@@ -1654,7 +1652,8 @@ begin
         for i := 0 to Pred(placedReferenceOverride.A['AddRefToMyFormlist'].Count) do begin
             flst := StrToInt(placedReferenceOverride.A['AddRefToMyFormlist'].S[i]);
             if SameText(fileHere, sFolipMasterFileName) then flst := flst + 7;
-            AddRefToMyFormlist(rOverride, ObjectToElement(tlFlst[flst]));
+            rFormlist := ObjectToElement(tlFlst[flst]);
+            AddRefToMyFormlist(rOverride, rFormlist);
         end;
     except on E: Exception do
         begin
@@ -1675,6 +1674,7 @@ var
     bPersistent, bXesp: boolean;
     i, flst: integer;
     xesp: IwbElement;
+    rFormlist: IwbMainRecord;
 begin
     {
     placedReference.S['Visible When Distant'] := 1;
@@ -1747,7 +1747,8 @@ begin
         for i := 0 to Pred(placedReference.A['AddRefToMyFormlist'].Count) do begin
             flst := StrToInt(placedReference.A['AddRefToMyFormlist'].S[i]);
             if SameText(fileHere, sFolipMasterFileName) then flst := flst + 7;
-            AddRefToMyFormlist(rNew, ObjectToElement(tlFlst[flst]));
+            rFormlist := ObjectToElement(tlFlst[flst]);
+            AddRefToMyFormlist(rNew, rFormlist);
         end;
     except on E: Exception do
         begin
@@ -1762,7 +1763,6 @@ end;
 procedure RemoveITPOCells;
 {
     Removes ITPO cells from the plugins (this is necessary due to changing persistent state of references).
-    Returns true if removed anything.
 }
 var
     i, j, blockidx, subblockidx, cellidx: integer;
