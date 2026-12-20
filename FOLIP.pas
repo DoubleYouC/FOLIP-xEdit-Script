@@ -1840,6 +1840,7 @@ begin
         bHasSuitableReplacer := False;
         bHasPersistentReplacer := False;
         bHasOppositeEnableRefs := False;
+        bHasEnableRefs := False;
 
         parentFormid := IntToHex(GetLoadOrderFormID(p), 8);
         if parentFormid = '00000014' then continue; //skip player
@@ -2011,6 +2012,8 @@ begin
 
             for oi := Pred(tlOppositeEnableRefs.Count) downto 0 do begin
                 r := ObjectToElement(tlOppositeEnableRefs[oi]);
+                if (GetElementNativeValues(r, 'Record Header\Record Flags\Is Full LOD') <> 0)
+                then bIsFullLOD := true else bIsFullLOD := false;
 
                 OverOrNew := 'Overrides';
                 if slFakeStatics.IndexOf(RecordFormIdFileId(BaseRecord(r))) <> -1 then OverOrNew := 'New';
@@ -2058,7 +2061,7 @@ begin
                 if ((not SameText(pluginFileNameOriginal, pluginFileNameHere)) and SameText(OverOrNew, 'New')) then begin
                     joElements.O['references'].O[pluginFileNameHere].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId].Assign(
                         joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId]);
-                    idx := joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].IndexOf(key);
+                    idx := joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].IndexOf(recordId);
                     joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].Delete(idx);
                 end;
                 joElements.O['references'].O[pluginFileNameHere].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId].S['XESP'] := 1;
@@ -2163,7 +2166,7 @@ begin
                     if ((not SameText(pluginFileNameOriginal, pluginFileNameHere)) and SameText(OverOrNew, 'New')) then begin
                         joElements.O['references'].O[pluginFileNameHere].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId].Assign(
                             joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId]);
-                        idx := joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].IndexOf(key);
+                        idx := joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].IndexOf(recordId);
                         joElements.O['references'].O[pluginFileNameOriginal].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].Delete(idx);
                     end;
                     joElements.O['references'].O[pluginFileNameHere].O[wrldEdid].O[cellX].O[cellY].O[OverOrNew].O[recordId].S['XESP'] := 1;
@@ -2202,11 +2205,11 @@ begin
         editorid := joMultiRefLOD.Names[c];
         MultiRefLODReference := joMultiRefLOD.O[editorid].S['MultiRefLOD'];
         MultiRefLODElement := GetRecordFromFormIdFileId(MultiRefLODReference);
-        MultiRefLODFormidStr := IntToHex(GetLoadOrderFormID(MultiRefLODElement), 8);
         if not Assigned(MultiRefLODElement) then begin
             AddMessage('MultiRefLOD: Could not find record for ' + MultiRefLODReference);
             Continue;
         end;
+        MultiRefLODFormidStr := IntToHex(GetLoadOrderFormID(MultiRefLODElement), 8);
 
         AddMessage('MultiRefLOD: Processing ' + ShortName(MultiRefLODElement));
 
@@ -2610,6 +2613,7 @@ var
     parentFormid, cellX, cellY, wrldEdid, recordId: string;
 begin
     bMswp := False;
+    bHasOppositeParent := False;
     iCurrentPlugin := FileByName(joElements.O['STAT'].O['New'].O[fakeStatic].S['File']);
     iCurrentPlugin := RefMastersDeterminePlugin(r, iCurrentPlugin);
     rCell := LinksTo(ElementByIndex(r, 0));
@@ -2646,7 +2650,7 @@ begin
         if tlEnableParents.IndexOf(parentRef) = -1 then tlEnableParents.Add(parentRef);
     end else begin
         parentFormid := IntToHex(GetLoadOrderFormID(r), 8);
-        RefMastersDeterminePlugin(r, iCurrentPlugin);
+        iCurrentPlugin := RefMastersDeterminePlugin(r, iCurrentPlugin);
         if ContainsText(Name(r), 'repairable') then begin
             parentRef := r;
             if tlEnableParents.IndexOf(parentRef) = -1 then tlEnableParents.Add(parentRef);
@@ -3074,7 +3078,7 @@ begin
 
         //Check if the replacementDiffuse already has a lod texture being created by TexGen.
         if not bForceTexGenRedo then bLodTextureExists := DoesTexGenAlreadyHaveTexture(replacementLodDiffuse) else bLodTextureExists := False;
-        bLodTextureExists := slAddedTexGenTextures.IndexOf(replacementDiffuseNormalized) <> -1;
+        if not bLodTextureExists then bLodTextureExists := slAddedTexGenTextures.IndexOf(replacementDiffuseNormalized) <> -1;
 
         //Attempt to add texgen rules to create the new lod replacement textures.
         if not bLodTextureExists then begin
@@ -3206,7 +3210,6 @@ var
     i: integer;
 begin
     Result := False;
-    slAddedTexGenTextures.Add(replacementDiffuseNormalized);
     slNew_lines := TStringList.Create;
     try
         if ProcessTexgenFile(slFOLIPTexgen_noalpha, omDiffuseNormalized, replacementDiffuseNormalized, slNew_lines) then begin
@@ -3225,6 +3228,7 @@ begin
             end;
             Result := True;
         end;
+        if Result then slAddedTexGenTextures.Add(replacementDiffuseNormalized);
     finally
         slNew_lines.Free;
     end;
@@ -3644,7 +3648,7 @@ begin
             bgemOm.LoadFromResource(om);
             bgemRm.LoadFromResource(rm);
             if bgemOm.NativeValues['TwoSided'] <> bgemRm.NativeValues['TwoSided'] then begin
-                if bgsmOm.EditValues['TwoSided'] = 'yes' then slMismatchedMaterials.Add('Warning: ' + om + #9 + ' is Two Sided' + #13#10 + #9 + rm + ' should also be Two Sided, but it is not.');
+                if bgemOm.EditValues['TwoSided'] = 'yes' then slMismatchedMaterials.Add('Warning: ' + om + #9 + ' is Two Sided' + #13#10 + #9 + rm + ' should also be Two Sided, but it is not.');
             end;
             if bgemOm.NativeValues['UOffset'] <> bgemRm.NativeValues['UOffset'] then begin
                 slMismatchedMaterials.Add('Warning: ' + om + #9 + ' has a different UOffset from ' + #13#10 + #9 + rm);
@@ -3894,8 +3898,8 @@ begin
         recordId := RecordFormIdFileId(s);
         if slHasLOD.IndexOf(recordId) = -1 then slHasLOD.Add(recordId);
         //check for base material swap on the SCOL record
-        if ElementExists(r, 'Model\MODS - Material Swap') then begin
-            ms := LinksTo(ElementByPath(r, 'Model\MODS'));
+        if ElementExists(s, 'Model\MODS - Material Swap') then begin
+            ms := LinksTo(ElementByPath(s, 'Model\MODS'));
             msRecordId := RecordFormIdFileId(ms);
             slMswp.Add(msRecordId);
         end;
@@ -4143,6 +4147,7 @@ begin
             f := slArchivedFiles[i];
             bRasterized := false;
             try
+                if ContainsText(f, '__folder_managed_by_vortex') or ContainsText(f, '.vortex_backup') then continue;
                 //materials or meshes
                 if IsInLODDir(f, 'materials') then begin
                     slMatFiles.Add(LowerCase(f));
@@ -4420,6 +4425,7 @@ begin
         bGrayscaleToPalette := (bgsmModded.EditValues['GrayscaleToPaletteColor'] = 'yes') and (paletteTexture <> '');
         if bGrayscaleToPalette then AddMessage(#9 + 'Note: ' + f + ' is a grayscale to palette full material.');
         if (bGrayscaleToPalette and (not bLodUsesGrayscaleToPalette) and (not bRuleExists)) then begin
+            paletteScale := FloatToStr(StrToFloatDef(bgsmModded.EditValues['GrayscaleToPaletteScale'], 0));
             joRasterizeMaterials.O[lodMaterial].S['Full Material'] := f;
             joRasterizeMaterials.O[lodMaterial].S['GrayscaleToPaletteColor'] := true;
             joRasterizeMaterials.O[lodMaterial].S['GrayscaleToPaletteScale'] := paletteScale;
@@ -5388,15 +5394,15 @@ begin
         searchMaterial := StringReplace(material, 'materials\' + slTopPaths[i], 'materials\' + slTopPaths[i] + 'lod\', [rfReplaceAll, rfIgnoreCase]);
         p1 := TrimLeftChars(searchMaterial, 5) + colorRemap + '.bgsm';
         //if Result = '' then Result := p1;
-        if (slMatFiles.IndexOf(p1) <> -1 and slExistingSubstitutions.IndexOf(p1) = -1) then begin
+        if ((slMatFiles.IndexOf(p1) <> -1) and (slExistingSubstitutions.IndexOf(p1) = -1)) then begin
             //sanity check
             //AddMessage(TrimRightChars(p1, 10));
             slPossibleLODPaths.Add(TrimRightChars(p1, 10));
         end;
         p2 := TrimLeftChars(searchMaterial, 5) + 'lod.bgsm';
-        if (slMatFiles.IndexOf(p2) <> -1 and slExistingSubstitutions.IndexOf(p2) = -1) then slPossibleLODPaths.Add(TrimRightChars(p2, 10));
+        if ((slMatFiles.IndexOf(p2) <> -1) and (slExistingSubstitutions.IndexOf(p2) = -1)) then slPossibleLODPaths.Add(TrimRightChars(p2, 10));
         p3 := TrimLeftChars(searchMaterial, 5) + '_lod.bgsm';
-        if (slMatFiles.IndexOf(p3) <> -1 and slExistingSubstitutions.IndexOf(p3) = -1) then slPossibleLODPaths.Add(TrimRightChars(p3, 10));
+        if ((slMatFiles.IndexOf(p3) <> -1) and (slExistingSubstitutions.IndexOf(p3) = -1)) then slPossibleLODPaths.Add(TrimRightChars(p3, 10));
     end;
 
     //Material Swap Map Rules
